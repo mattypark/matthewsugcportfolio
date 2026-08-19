@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* ---------------------------------------------------------------------------
+   Base
+   Light only. This is a document brands read, not an app they live in — a dark
+   mode here would just be a second surface to keep honest.
+--------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Lenis drives scrolling; native smooth scroll would fight it. */
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* ---------------------------------------------------------------------------
+   Layout primitives
+   Ported from the reference: a 40px page gutter achieved with negative margin
+   so section backgrounds bleed edge to edge while content stays inset.
+--------------------------------------------------------------------------- */
+
+.gutter {
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+/* 4-up meta grid. Every giant list starts at the 25% line. */
+.col-3 {
+  flex: 0 0 25%;
+  max-width: 25%;
+}
+
+.col-9 {
+  flex: 0 0 75%;
+  max-width: 75%;
+}
+
+@media (max-width: 767px) {
+  .col-3,
+  .col-9 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media (max-width: 479px) {
+  .col-3,
+  .col-9 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Motion
+   Everything animated is transform / opacity / clip-path / filter only.
+--------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Reveals pre-set opacity:0 in JS; force everything visible so a
+     reduced-motion visitor never lands on a blank page. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
