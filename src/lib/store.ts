@@ -12,13 +12,13 @@ import type { Kit } from "@/data/kit";
  * With none of these files present the site renders committed defaults, every
  * figure flagged as placeholder. A fresh clone works with zero config.
  */
-const DATA_DIR = path.join(process.cwd(), "data");
-
+// Every path below is written as an explicit `process.cwd(), "data", …` join so
+// the bundler's static analysis can see the access is scoped to data/. Hoisting
+// the prefix into a variable makes it opaque, and Turbopack then traces the
+// whole project into the server output.
 export const files = {
-  live: path.join(DATA_DIR, "live.json"),
-  overrides: path.join(DATA_DIR, "overrides.json"),
-  ingestDir: path.join(DATA_DIR, "ingest"),
-  uploadsDir: path.join(DATA_DIR, "uploads"),
+  live: path.join(process.cwd(), "data", "live.json"),
+  overrides: path.join(process.cwd(), "data", "overrides.json"),
 };
 
 async function readPatch(file: string): Promise<MetricPatch> {
@@ -38,7 +38,7 @@ async function readPatch(file: string): Promise<MetricPatch> {
 async function readIngestPatches(): Promise<MetricPatch[]> {
   let entries: string[];
   try {
-    entries = await fs.readdir(files.ingestDir);
+    entries = await fs.readdir(path.join(process.cwd(), "data", "ingest"));
   } catch (error) {
     if (isNotFound(error)) return [];
     console.error("[store] unreadable ingest directory:", error);
@@ -47,7 +47,9 @@ async function readIngestPatches(): Promise<MetricPatch[]> {
 
   const jsonFiles = entries.filter((name) => name.endsWith(".json")).sort();
   return Promise.all(
-    jsonFiles.map((name) => readPatch(path.join(files.ingestDir, name))),
+    jsonFiles.map((name) =>
+      readPatch(path.join(process.cwd(), "data", "ingest", name)),
+    ),
   );
 }
 
@@ -86,8 +88,8 @@ export async function writeIngest(
   id: string,
   patch: MetricPatch,
 ): Promise<string> {
-  await fs.mkdir(files.ingestDir, { recursive: true });
-  const file = path.join(files.ingestDir, `${id}.json`);
+  await fs.mkdir(path.join(process.cwd(), "data", "ingest"), { recursive: true });
+  const file = path.join(process.cwd(), "data", "ingest", `${id}.json`);
   await fs.writeFile(file, `${JSON.stringify(patch, null, 2)}\n`, "utf8");
   return file;
 }
@@ -96,8 +98,8 @@ export async function writeUpload(
   filename: string,
   bytes: Buffer,
 ): Promise<string> {
-  await fs.mkdir(files.uploadsDir, { recursive: true });
-  const file = path.join(files.uploadsDir, filename);
+  await fs.mkdir(path.join(process.cwd(), "data", "uploads"), { recursive: true });
+  const file = path.join(process.cwd(), "data", "uploads", filename);
   await fs.writeFile(file, bytes);
   return file;
 }

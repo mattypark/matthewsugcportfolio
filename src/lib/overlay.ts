@@ -1,5 +1,6 @@
 import type { Kit, Metric } from "@/data/kit";
-import { formatAge, resolveMetric, trustOf, type Trust } from "./resolve";
+import { formatAge, resolveMetric, trustOf } from "./resolve";
+import type { Trust } from "./resolve";
 
 /**
  * Overlays address individual metrics by path so the three ingest routes can
@@ -124,4 +125,42 @@ export function resolveKit(
 /** True when nothing real has landed yet — drives the demo-mode banner. */
 export function isDemoMode(provenance: ReadonlyArray<ProvenanceRow>): boolean {
   return provenance.every((row) => row.trust === "missing");
+}
+
+/** Flattened, JSON-safe provenance — shared by /api/provenance and /admin. */
+export type ProvenanceReport = {
+  rows: Array<{
+    path: string;
+    label: string;
+    value: number | null;
+    source: Metric["source"];
+    capturedAt: string | null;
+    trust: Trust;
+    age: string;
+    note: string | null;
+  }>;
+  counts: { total: number; verified: number; reported: number; missing: number };
+};
+
+export function serializeProvenance(
+  provenance: ReadonlyArray<ProvenanceRow>,
+): ProvenanceReport {
+  return {
+    rows: provenance.map((row) => ({
+      path: row.path,
+      label: row.label,
+      value: row.metric?.value ?? null,
+      source: row.metric?.source ?? "placeholder",
+      capturedAt: row.metric?.capturedAt ?? null,
+      trust: row.trust,
+      age: row.age,
+      note: row.metric?.note ?? null,
+    })),
+    counts: {
+      total: provenance.length,
+      verified: provenance.filter((row) => row.trust === "verified").length,
+      reported: provenance.filter((row) => row.trust === "reported").length,
+      missing: provenance.filter((row) => row.trust === "missing").length,
+    },
+  };
 }
