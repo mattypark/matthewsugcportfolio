@@ -60,46 +60,72 @@ button {
 
 /* ---------------------------------------------------------------------------
    Layout primitives
-   Ported from the reference: a 40px page gutter achieved with negative margin
-   so section backgrounds bleed edge to edge while content stays inset.
+
+   Sections are full-bleed block elements so their backgrounds reach the
+   viewport edge; `.gutter` insets only their contents. The reference achieves
+   the same thing with a negative-margin trick, but that only works inside an
+   already-padded wrapper — nested, the margins cancel and everything lands
+   flush against the edge.
 --------------------------------------------------------------------------- */
 
 .gutter {
-  margin-inline: calc(var(--gutter) * -1);
   padding-inline: var(--gutter);
 }
 
+/* Four-column meta grid. Every giant list starts at the 25% line.
+   `minmax(0, 1fr)` rather than `1fr`: grid items default to min-content width,
+   so a long unbroken string (an email, a display-size word) would otherwise
+   force the track wider than the viewport. */
 .row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
 }
 
-/* 4-up meta grid. Every giant list starts at the 25% line. */
 .col-3 {
-  flex: 0 0 25%;
-  max-width: 25%;
+  grid-column: span 1;
+  min-width: 0;
 }
 
 .col-9 {
-  flex: 0 0 75%;
-  max-width: 75%;
+  grid-column: span 3;
+  min-width: 0;
 }
 
-@media (max-width: 767px) {
-  .col-3,
+@media (max-width: 991px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.2rem;
+  }
+
   .col-9 {
-    flex: 0 0 50%;
-    max-width: 50%;
+    grid-column: span 2;
   }
 }
 
-@media (max-width: 479px) {
+@media (max-width: 599px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .col-3,
   .col-9 {
-    flex: 0 0 100%;
-    max-width: 100%;
+    grid-column: span 1;
   }
+}
+
+/* Long unbroken tokens — an email address, a URL — must wrap rather than
+   push their column past the viewport. */
+.row > * {
+  overflow-wrap: anywhere;
+}
+
+/* Outbound link: the underline grows in on hover, matching the reference's
+   link-block treatment. Declared here because the section is a server
+   component and has no place for a hover handler. */
+.link-out:hover .display,
+.link-out:focus-visible .display {
+  border-bottom-color: currentColor;
 }
 
 /* ---------------------------------------------------------------------------

@@ -62,6 +62,13 @@ export type AddOn = {
   detail: string;
 };
 
+/** An outbound link to something of Matthew's that lives elsewhere. */
+export type Elsewhere = {
+  label: string;
+  url: string;
+  blurb: string;
+};
+
 export type Kit = {
   identity: {
     name: string;
@@ -85,6 +92,7 @@ export type Kit = {
   work: Work[];
   services: Service[];
   addOns: AddOn[];
+  elsewhere: Elsewhere[];
 };
 
 /** Placeholder helper — keeps intent obvious at every call site. */
@@ -256,5 +264,15 @@ export const kit: Kit = {
     { name: "Whitelisting / Spark Ads", detail: "Run from my handle with your ad account." },
     { name: "Category exclusivity", detail: "I sit out your competitors for an agreed window." },
     { name: "Raw footage", detail: "Unedited source files delivered on request." },
+  ],
+
+  // This kit is a standalone site. These are outbound links only — nothing here
+  // is deployed to, or shares a repo with, the sites below.
+  elsewhere: [
+    {
+      label: "Portfolio",
+      url: "https://matthew-sportfolio.vercel.app",
+      blurb: "The building side — products, code, and what shipped.",
+    },
   ],
 };

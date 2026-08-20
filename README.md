@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# matthew-kit
 
-## Getting Started
+A media kit for brands. One link that answers *who is this, what does he make,
+who watches it, and what can we buy* — and ends every path at
+**"Contact for rates."** No pricing is published.
 
-First, run the development server:
+Standalone site. It links out to the portfolio; it does not share a repo or a
+deployment with it.
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Works on a fresh clone with zero config. With no data on disk every figure
+renders as a flagged placeholder and a banner says how many.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where the numbers come from
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Every metric carries its source and the date it was captured. Three paths write
+them, all driven from `/admin`:
 
-## Learn More
+| Source | Route | Notes |
+|---|---|---|
+| Live scrape | `GET /api/scrape` | TikTok and YouTube work. Instagram is login-walled; X is behind the paid API; LinkedIn is auth-walled. Each reports *why* it was skipped rather than failing quietly. |
+| Manual entry | `POST /api/paste` | Numbers read off native analytics. Highest trust. |
+| Screenshot | `POST /api/ingest` | Claude vision parses an analytics screenshot. Without `ANTHROPIC_API_KEY` the upload is still saved and the route says parsing was unavailable. |
 
-To learn more about Next.js, take a look at the following resources:
+`GET /api/provenance` returns every field with the source that won and its age.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Which source wins
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`manual` > `ingest` > `scrape` > `placeholder` — **except** a winner older than
+30 days loses to a challenger captured within 7. A stale hand-entered number
+misrepresents a growing account, and growth is what a brand is buying.
+See `src/lib/resolve.ts`; the rule is covered by tests.
 
-## Deploy on Vercel
+## Trust
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+A brand should never see an invented figure that looks real. Scraped values show
+a synced date, self-reported values say so, and anything unmeasured renders in
+red as a placeholder. `src/data/kit.ts` holds no fabricated partners, reviews,
+or stats.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Layout
+
+Ports the grid from [bpowell.co](https://www.bpowell.co/) — 40px gutter with
+full-bleed section backgrounds, a four-column masthead, and `col-3` label +
+`col-9` content rows. Type differs: the reference's faces are licensed, so
+display is Newsreader and working copy is Inter.
+
+Hovering a work row floods the page to a warm tone, slides an arrow in ahead of
+the title, and reveals the still — with no dimming of the other rows.
+
+## Data on disk
+
+`data/` is gitignored. Real follower counts stay on the machine that scraped
+them and are never committed.
+
+## Scripts
+
+```bash
+npm run dev     npm run build     npm start
+npm test        npm run lint
+```

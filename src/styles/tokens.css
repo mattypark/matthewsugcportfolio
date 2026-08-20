@@ -11,6 +11,8 @@
 @theme {
   /* Color ------------------------------------------------------------------ */
   --color-paper: #ffffff;
+  /* The tone the page floods to while a work row is hovered. */
+  --color-wash: #edeae1;
   --color-ink: #111111;
   --color-slab: #111111;
   --color-hairline: #2b2b2b;
@@ -69,6 +71,17 @@
   .display {
     font-size: 14vw;
   }
+}
+
+/* Masthead ------------------------------------------------------------------
+   The reference runs its four-column header at the 26px body size, which works
+   there because its email is short. Matthew's is 24 characters and overruns a
+   25% column at 26px, breaking mid-word. Sizing off viewport width keeps the
+   longest column on one line, settling at the reference's 26px once the column
+   is wide enough to hold it. */
+.masthead {
+  font-size: clamp(15px, 1.5vw, 26px);
+  line-height: 1.25;
 }
 
 /* Working type -------------------------------------------------------------- */

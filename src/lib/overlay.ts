@@ -122,9 +122,17 @@ export function resolveKit(
   return { kit: resolved, provenance };
 }
 
-/** True when nothing real has landed yet — drives the demo-mode banner. */
-export function isDemoMode(provenance: ReadonlyArray<ProvenanceRow>): boolean {
-  return provenance.every((row) => row.trust === "missing");
+/**
+ * How many figures are still unmeasured.
+ *
+ * The banner keys off *any* placeholder, not all of them. A kit where two
+ * headline numbers are real and thirty-three are empty is exactly the state
+ * that must not reach a brand — an all-or-nothing check would wave it through.
+ */
+export function placeholderCount(
+  provenance: ReadonlyArray<ProvenanceRow>,
+): number {
+  return provenance.filter((row) => row.trust === "missing").length;
 }
 
 /** Flattened, JSON-safe provenance — shared by /api/provenance and /admin. */

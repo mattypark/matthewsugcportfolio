@@ -27,7 +27,11 @@ export function Header({ identity }: { identity: Kit["identity"] }) {
   }, []);
 
   return (
-    <header ref={ref} className="row gutter" style={{ paddingBottom: "var(--rhythm-bar)" }}>
+    <header
+      ref={ref}
+      className="row gutter masthead"
+      style={{ paddingBottom: "var(--rhythm-bar)" }}
+    >
       <div className="col-3" data-word>
         {identity.name}
       </div>
